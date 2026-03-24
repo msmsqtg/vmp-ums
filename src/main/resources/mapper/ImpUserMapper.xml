@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpUserMapper">
+    <insert id="add" parameterType="ImpUser" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_user(`openid`,`source_type`,`source_openid`,`nickname`,`phone`,`profile_photo`,`status`,`create_time`,`update_time`)
+        values (#{openid},#{sourceType},#{sourceOpenid},#{nickname},#{phone},#{profilePhoto},#{status},now(),now())
+    </insert>
+    <select id="findOneByThirdInfo" resultType="ImpUser">
+        select * from imp_user where `source_type` = #{sourceType} and `source_openid` = #{sourceOpenid} and  `status` = 1 limit 1
+    </select>
+    <update id="update" parameterType="ImpUser">
+        update imp_user set nickname = #{nickname},phone = #{phone}, profile_photo = #{profilePhoto},status = #{status},update_time = now() where id = #{id}
+    </update>
+    <select id="findOneById" resultType="ImpUser">
+        select * from imp_user where `id` = #{id} and `status` = 1 limit 1
+    </select>
+    <select id="findOneByPhone" resultType="ImpUser">
+        select * from imp_user where `phone` = #{phone} and `status` = 1 limit 1
+    </select>
+</mapper>

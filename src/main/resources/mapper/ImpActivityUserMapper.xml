@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpActivityUserMapper">
+    <insert id="add" parameterType="ImpActivityUser" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_activity_user(`user_id`,`imp_id`,`user_activity_openid`,`create_time`,`update_time`)
+        values (#{userId},#{impId},#{userActivityOpenid},now(),now())
+    </insert>
+    <select id="findOneById" resultType="ImpActivityUser">
+        select * from imp_activity_user where `user_id` = #{userId} and `imp_id` = #{impId} and is_del = 1 limit 1
+    </select>
+    <select id="findById" resultType="ImpActivityUser">
+        select * from imp_activity_user where `id` = #{id} and is_del = 1  limit 1
+    </select>
+    <select id="findOneByOpenid" resultType="ImpActivityUser">
+        select * from imp_activity_user where `user_activity_openid` = #{openid} and `imp_id` = #{impId} and is_del = 1 limit 1
+    </select>
+    <select id="findByOpenid" resultType="ImpActivityUser">
+        select * from imp_activity_user where `user_activity_openid` = #{openid} and is_del = 1 limit 1
+    </select>
+    <update id="update" parameterType="ImpActivityUser">
+        update imp_activity_user set phone = #{phone},name = #{name},update_time = now() where id = #{id}
+    </update>
+    <select id="findOneByImpIdAndPhone" resultType="ImpActivityUser">
+        select * from imp_activity_user where  `imp_id` = #{impId} and `phone` = #{phone} and is_del = 1 limit 1
+    </select>
+</mapper>

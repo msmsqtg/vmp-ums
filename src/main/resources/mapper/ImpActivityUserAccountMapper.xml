@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpActivityUserAccountMapper">
+    <insert id="add" parameterType="ImpActivityUserAccount" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_activity_user_account(`activity_user_id`,`qty`,`total`,`create_time`,`update_time`,`delete_time`)
+        values (#{activityUserId},#{qty},#{total},now(),now(),now())
+    </insert>
+    <select id="findOneByUid" resultType="ImpActivityUserAccount">
+        select * from imp_activity_user_account where `activity_user_id` = #{uid} and `is_del` = 1 limit 1
+    </select>
+    <update id="updateQty" parameterType="ImpActivityUserAccount">
+        update imp_activity_user_account set qty = qty + #{qty},total = total + #{total},update_time = now() where id = #{id}
+    </update>
+    <select id="getUserTotalByType" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iau.type,
+            SUM(iau.qty) AS qty
+        FROM
+            imp_activity_user_account iaa
+                LEFT JOIN
+            imp_activity_user_account_info iau ON iaa.id = iau.account_id
+        WHERE
+            iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iau.type in (1,2)
+          AND iaa.activity_user_id = #{uid}
+        GROUP BY
+            iau.type
+        ORDER BY
+            qty DESC
+    </select>
+    <select id="userSignStatusByTimestamp" resultType="boolean">
+        SELECT
+            COUNT(*) > 0
+        FROM
+            imp_user.imp_activity_user_account tb01,
+            imp_activity_user_account_info tb02
+        <where>
+            <if test="true">
+                <![CDATA[  tb01.id = tb02.account_id
+                              and tb01.activity_user_id = #{uid}
+                              and tb02.type = 1
+                              and date(tb02.create_time) = date(#{timestamp}) ]]>
+            </if>
+        </where>
+    </select>
+    <select id="getUserAccountList" resultType="com.vmp.ums.utils.user.ImpUserSignInRecordDTO">
+        SELECT
+                  tb03.id uid,
+                  tb03.phone,
+                  tb03.name,
+                  tb02.total qty,
+                  tb02.id account_id,
+                  tb04.agent_code,
+                  tb04.agent_name,
+                  tb04.agent_phone,
+                  tb04.agent_org,
+                  tb04.activity_user_type type,
+                  if(tb04.activity_user_type = 2,tb05.name,'') leader_name,
+                  if(tb04.activity_user_type = 2,tb05.phone,'') leader_phone
+        FROM
+            imp_activity_user_account tb02
+                LEFT JOIN
+            imp_activity_user tb03 ON tb02.activity_user_id = tb03.id
+                LEFT JOIN
+            imp_activity_user_parent_info tb04 ON tb04.activity_user_id = tb03.id
+                LEFT JOIN
+            imp_activity_user tb05 ON tb04.inviter_id = tb05.id
+        WHERE
+            tb03.imp_id = #{impId}
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb03.phone like concat('%',#{phone},'%') ]]>
+            </if>
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb04.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+            <if test="type != null and type != 0">
+                <![CDATA[ AND tb04.activity_user_type = #{type}  ]]>
+            </if>
+            <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                AND tb04.agent_org IN
+                <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                    #{orgName}
+                </foreach>
+            </if>
+        <choose>
+            <when test="type != null and type != 0">
+                order by tb02.total desc
+            </when>
+            <otherwise>
+                order by tb02.id desc
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

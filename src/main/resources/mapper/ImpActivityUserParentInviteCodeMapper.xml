@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpActivityUserParentInviteCodeMapper">
+    <select id="findOneByCode" resultType="ImpActivityUserParentInviteCode">
+        select * from imp_activity_user_parent_invite_code where `invite_code` = #{code} and `imp_id` = #{impId} limit 1
+    </select>
+    <update id="updateNum" parameterType="ImpActivityUserParentInviteCode">
+        update imp_activity_user_parent_invite_code set num = num + #{num},update_time = now() where id = #{id}
+    </update>
+    <insert id="add" parameterType="ImpActivityUserParentInviteCode" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_activity_user_parent_invite_code(`imp_id`,
+                                                  `invite_code`,
+                                                  `num`,
+                                                  `create_time`,
+                                                  `update_time`)
+        values (#{impId},
+                #{inviteCode},
+                #{num},
+                now(),
+                now())
+    </insert>
+</mapper>

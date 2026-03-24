@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpActivityUserParentInfoMapper">
+    <insert id="add" parameterType="ImpActivityUserParentInfo" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_activity_user_parent_info(`activity_user_id`,
+                                                  `activity_user_type`,
+                                                  `inviter_id`,
+                                                  `agent_code`,
+                                                  `agent_name`,
+                                                  `agent_phone`,
+                                                  `agent_org`,
+                                                  `agent_openid`,
+                                                  `create_time`,
+                                                  `update_time`)
+        values (#{activityUserId},
+                #{activityUserType},
+                #{inviterId},
+                #{agentCode},
+                #{agentName},
+                #{agentPhone},
+                #{agentOrg},
+                #{agentOpenid},
+                now(),
+                now())
+    </insert>
+    <select id="getAgentTotalInfo" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iap.agent_name name,
+            SUM(IF(iap.activity_user_type = 1,iaa.total,0)) AS qty,
+            iap.agent_openid openid
+        FROM
+            imp_activity_user_parent_info iap
+                LEFT JOIN
+            imp_activity_user iau ON iap.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaa ON iau.id = iaa.activity_user_id
+        WHERE
+            iap.is_del = 1
+          AND iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iau.imp_id = #{impId}
+          AND (iap.agent_name != null OR iap.agent_name != '')
+          AND iap.activity_user_type = 1
+        GROUP BY
+            iap.agent_code
+        ORDER BY
+            qty DESC
+    </select>
+    <select id="getOrgTotalInfo" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iap.agent_org name,
+            SUM(IF(iap.activity_user_type = 1,iaa.total,0)) AS qty
+        FROM
+            imp_activity_user_parent_info iap
+                LEFT JOIN
+            imp_activity_user iau ON iap.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaa ON iau.id = iaa.activity_user_id
+        WHERE
+            iap.is_del = 1
+          AND iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iau.imp_id = #{impId}
+          AND (iap.agent_org != null OR iap.agent_org != '')
+        GROUP BY
+            iap.agent_org
+        ORDER BY
+            qty DESC
+    </select>
+    <select id="getLeaderTotalInfo" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iau.name name,
+            iau.phone phone,
+            SUM(IF(iap.activity_user_type = 1,iaa.total,0)) AS qty
+        FROM
+            imp_activity_user_parent_info iap
+                LEFT JOIN
+            imp_activity_user iau ON iap.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaa ON iau.id = iaa.activity_user_id
+        WHERE
+            iap.is_del = 1
+          AND iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iau.imp_id = #{impId}
+          AND (iap.agent_name != null OR iap.agent_name != '')
+          AND iap.activity_user_type = 1
+          AND iap.agent_openid = #{openId}
+        GROUP BY
+            iap.id
+        ORDER BY
+            qty DESC
+    </select>
+    <select id="getAgentTotalByAid" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iap.agent_name name,
+            sum(IF(iap.activity_user_type = 1,iaa.total,0)) AS qty,
+            iap.agent_openid openid,
+            iap.agent_code
+        FROM
+            imp_activity_user_parent_info iap
+                LEFT JOIN
+            imp_activity_user iau ON iap.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaa ON iau.id = iaa.activity_user_id
+        WHERE
+            iap.is_del = 1
+          AND iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iap.agent_openid = #{openId}
+          AND iau.imp_id = #{impId}
+        LIMIT 1
+    </select>
+    <select id="findOneByUid" resultType="ImpActivityUserParentInfo">
+        select * from imp_activity_user_parent_info where activity_user_id = #{uid} limit 1
+    </select>
+    <select id="getAgentOrgTotalByAid" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iap.agent_org name,
+            SUM(IF(iap.activity_user_type = 1,iaa.total,0)) AS qty,
+            iap.agent_code
+        FROM
+            imp_activity_user_parent_info iap
+                LEFT JOIN
+            imp_activity_user iau ON iap.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaa ON iau.id = iaa.activity_user_id
+        WHERE
+            iap.is_del = 1
+          AND iaa.is_del = 1
+          AND iau.is_del = 1
+          AND iau.imp_id = #{impId}
+          AND (iap.agent_org != null OR iap.agent_org != '')
+          AND iap.agent_org = #{agentOrg}
+    </select>
+    <select id="getLeaderPendingMemberTotalInfo" resultType="com.vmp.ums.utils.user.ImpUserAccountDTO">
+        SELECT
+            iau.name AS name,
+            iau.phone AS phone
+        FROM
+            imp_activity_user_parent_info iaupi
+                JOIN
+            imp_activity_user iau ON iaupi.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account iaua ON iaua.activity_user_id = iau.id
+                LEFT JOIN
+            imp_activity_user_account_info iauai ON iaua.id = iauai.account_id
+                AND iauai.type = 1  -- 本人打卡类型
+                AND DATE(iauai.create_time) = CURDATE() -- 今日打卡记录
+                AND iauai.is_del = 1  -- 正常状态记录
+        WHERE
+            iaupi.activity_user_type = 2  -- 团员类型
+          AND iau.imp_id = #{impId}  -- 指定活动ID
+          AND iaupi.inviter_id = #{leaderId}  -- 指定团长ID(imp_activity_user表的id)
+          AND iaupi.is_del = 1  -- 正常状态的团员关系
+          AND iau.is_del = 1  -- 正常状态的用户
+          AND iauai.id IS NULL  -- 未找到今日打卡记录
+    </select>
+</mapper>

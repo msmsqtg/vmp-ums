@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.ImpActivityUserAccountInfoMapper">
+    <insert id="add" parameterType="ImpActivityUserAccountInfo" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_activity_user_account_info(`type`,
+                                                   `account_id`,
+                                                   `qty`,
+                                                   `help_user_id`,
+                                                   `create_time`,
+                                                   `update_time`,
+                                                   `delete_time`)
+        values (#{type},
+                #{accountId},
+                #{qty},
+                #{helpUserId},
+                now(),
+                now(),
+                now())
+    </insert>
+    <select id="getAccountInfoList" resultType="ImpActivityUserAccountInfo">
+        SELECT
+            *
+        FROM
+            imp_activity_user_account_info
+        <where>
+            <if test="true">
+                <![CDATA[  account_id = #{accountId}
+              and is_del = 1 ]]>
+            </if>
+            <if test="type != null and type != 0">
+                <![CDATA[ AND type = #{type} ]]>
+            </if>
+            <if test="year != null and year != 0">
+                <![CDATA[ AND year(create_time) = #{year} ]]>
+            </if>
+            <if test="month != null and month != 0">
+                <![CDATA[ AND month(create_time) = #{month} ]]>
+            </if>
+        </where>
+        order by id desc
+    </select>
+    <select id="getScrollingTextByImpId" resultType="com.vmp.ums.utils.user.ImpUserAccountInfoDTO">
+        SELECT
+            tb02.name,
+            tb02.phone,
+            max(tb01.create_time) create_time
+        FROM
+            imp_activity_user_account_info tb01,
+            imp_activity_user tb02,
+            imp_activity_user_account tb03
+        <where>
+            <if test="true">
+                <![CDATA[  tb01.account_id = tb03.id
+                      AND tb03.activity_user_id = tb02.id
+                      AND tb02.imp_id = #{impId}
+                      AND tb01.type = 1
+                ]]>
+            </if>
+        </where>
+        group by tb01.account_id
+        order by create_time desc
+    </select>
+    <select id="getUserSignInList" resultType="com.vmp.ums.utils.user.ImpUserSignInRecordDTO">
+        SELECT
+                  tb03.id uid,
+                  tb03.phone,
+                  tb03.name,
+                  tb01.qty,
+                  tb01.create_time,
+                  tb01.account_id,
+                  tb01.type,
+                  tb04.agent_code,
+                  tb04.agent_name,
+                  tb04.agent_phone,
+                  tb04.agent_org,
+                  IF(tb01.type=2,tb06.name,'') help_user_name,
+                  IF(tb01.type=2,tb06.phone,'') help_user_phone
+        FROM
+            imp_user.imp_activity_user_account_info tb01
+                LEFT JOIN
+            imp_activity_user_account tb02 ON tb01.account_id = tb02.id
+                LEFT JOIN
+            imp_activity_user tb03 ON tb02.activity_user_id = tb03.id
+                LEFT JOIN
+            imp_activity_user_parent_info tb04 ON tb04.activity_user_id = tb03.id
+                LEFT JOIN
+            imp_activity_user tb06 ON tb01.help_user_id = tb06.id
+        WHERE
+            tb03.imp_id = #{impId}
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb03.phone like concat('%',#{phone},'%') ]]>
+            </if>
+
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb04.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+
+            <if test="startTime != null and startTime != ''">
+                <![CDATA[ AND tb01.create_time >= #{startTime}  ]]>
+            </if>
+
+            <if test="endTime != null and endTime != ''">
+                <![CDATA[ AND tb01.create_time <= #{endTime}  ]]>
+            </if>
+
+            <if test="accountId != null and accountId != 0">
+                <![CDATA[ AND tb01.account_id = #{accountId}  ]]>
+            </if>
+            <if test="accountId != null and accountId == 0">
+                <![CDATA[ AND tb01.type = 1  ]]>
+            </if>
+            <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                AND tb04.agent_org IN
+                <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                    #{orgName}
+                </foreach>
+            </if>
+            order by tb01.id desc
+    </select>
+</mapper>

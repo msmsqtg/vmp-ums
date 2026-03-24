@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.ums.mapper.VmpInvUserMapper">
+    <select id="findByInvitationUserId" resultType="VmpInvUser">
+        select * from vmp_inv_user where `invitation_user_id` = #{invitationUserId} and `is_del` = 0 limit 1
+    </select>
+    <insert id="add" parameterType="VmpInvUser" keyProperty="id" useGeneratedKeys="true">
+        insert into vmp_inv_user(`activity_id`,`invitation_user_id`,`name`,`phone_no`,`id_card_no`,`numeric_word`,`string_word`,`organization_name`,`data_rest`,`invitation_num`,`invitation_visits_num`,`share_num`,`is_del`,`created_at`,`updated_at`,`create_by`,`update_by`,`tenant_id`,`invitation_register_num`,`invitation_wx_qr_code`,`third_vote_verify_num`,`whitelist_id`)
+        values (#{activityId},#{invitationUserId},#{name},#{phoneNo},#{idCardNo},#{numericWord},#{stringWord},#{organizationName},#{dataRest},#{invitationNum},#{invitationVisitsNum},#{shareNum},0,now(),now(),#{createBy},#{updateBy},#{tenantId},#{invitationRegisterNum},#{invitationWxQrCode},#{thirdVoteVerifyNum},#{whitelistId})
+    </insert>
+    <update id="update" parameterType="VmpInvUser">
+        update vmp_inv_user set `activity_id` = #{activityId},`name` = #{name},`phone_no` = #{phoneNo},`id_card_no` = #{idCardNo},`numeric_word` = #{numericWord},`string_word` = #{stringWord},`organization_name` = #{organizationName},`data_rest` = #{dataRest},`invitation_num` = #{invitationNum},`invitation_visits_num` = #{invitationVisitsNum},`share_num` = #{shareNum},`updated_at` = now(),`update_by` = #{updateBy},`tenant_id` = #{tenantId},`invitation_register_num` = #{invitationRegisterNum},`invitation_wx_qr_code` = #{invitationWxQrCode},`third_vote_verify_num` = #{thirdVoteVerifyNum},`whitelist_id` = #{whitelistId} where `invitation_user_id` = #{invitationUserId} and `is_del` = 0
+    </update>
+</mapper>
