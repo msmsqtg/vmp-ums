@@ -735,6 +735,7 @@ public class ImpUserServiceImpl implements ImpUserService {
         // --- 组团与内购 ---
         finalData.put("team_up_switch", a.getInteger("teamUpSwitch"));
         finalData.put("team_purchase_switch", a.getInteger("teamPurchaseSwitch"));
+        finalData.put("team_purchase_icon", a.getString("teamPurchaseIcon"));
 
         // --- UMS 实时计算状态 (动态字段) ---
         finalData.put("if_visit", true);

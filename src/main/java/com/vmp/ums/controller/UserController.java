@@ -49,6 +49,7 @@ public class UserController {
     }
 
     @ApiOperation("用户登录注册")
+    @CrossOrigin(origins = {"*"})
     @RequestMapping(method = RequestMethod.POST,value = {"/user/login"})
     public ResultInfoDTO impUserRegister(@RequestBody Optional<ImpUserLoginDTO> user){
         ResultInfoDTO resultInfoDTO = new ResultInfoDTO();
@@ -255,7 +256,7 @@ public class UserController {
      * @param invitationId 活动ID (对应BMS的impId)
      */
     @ApiOperation("获取H5登录前活动配置")
-//    @CrossOrigin(origins = {"*"})
+    @CrossOrigin(origins = {"*"})
     @GetMapping("/getInvitationConfig")
     public ResultInfoDTO getInvitationConfig(@RequestParam("invitationId") Long invitationId, @RequestHeader(value = "user-id",required = false) String userId) {
         logger.info("H5请求活动配置信息, invitationId: {}, userId: {}", invitationId, userId);
@@ -290,6 +291,7 @@ public class UserController {
     }
 
     @ApiOperation("代理人资料提交接口")
+    @CrossOrigin(origins = {"*"})
     @RequestMapping(method = RequestMethod.POST,value = {"/invitation/data"})
     public ResultInfoDTO invitationData(@RequestBody Optional<InvitationUserInfoForOrderBo> info, @RequestHeader("user-id") String userId){
         ResultInfoDTO resultDTO = new ResultInfoDTO();
